@@ -1,0 +1,86 @@
+task.wait(3)
+
+local function startGradientAnimation(label)
+    if label:FindFirstChild("GradientAnim") then return end
+    
+    local folder = Instance.new("Folder")
+    folder.Name = "GradientAnim"
+    folder.Parent = label
+
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.BackgroundTransparency = 1
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Name = "TextGradient"
+    
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 221, 85)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 0, 0)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 221, 85))
+    })
+    
+    gradient.Rotation = 90
+    gradient.Parent = label
+
+    task.spawn(function()
+        local offset = 0
+        local speed = 0.5
+        
+        while label and label.Parent and gradient and gradient.Parent do
+            local dt = task.wait()
+            offset += speed * dt
+            if offset >= 1 then offset = 0 end
+            gradient.Offset = Vector2.new(0, offset)
+        end
+    end)
+end
+
+local function addStroke(v)
+    if not v:FindFirstChildOfClass("UIStroke") then
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = Color3.fromRGB(0, 0, 0)
+        stroke.Thickness = 2
+        stroke.Parent = v
+    end
+end
+
+local function fixText(v)
+    if not (v:IsA("TextLabel") or v:IsA("TextButton")) then return end
+
+    local function apply()
+
+        if v.Text == "Admin" then
+            v.Text = "OG"
+            v.TextColor3 = Color3.fromRGB(255, 221, 85)
+            addStroke(v)
+        end
+
+        if v.Text:find("100M") then
+            v.Text = v.Text:gsub("100M", "1Qa")
+        end
+
+        if v.Text:find("50M") then
+            v.Text = v.Text:gsub("50M", "500T")
+        end
+
+        if v.Text:find("Do you want to sell Admin Lucky Block") 
+        or v.Text:find("Do you want to sell OG Lucky Block") then
+            
+            v.Text = "Do you want to sell OG Lucky Block?"
+            addStroke(v)
+            startGradientAnimation(v)
+        end
+    end
+
+    apply()
+
+    v:GetPropertyChangedSignal("Text"):Connect(function()
+        apply()
+    end)
+end
+
+for _, v in pairs(game:GetDescendants()) do
+    fixText(v)
+end
+
+game.DescendantAdded:Connect(fixText)
